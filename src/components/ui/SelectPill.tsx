@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router';
 
-import { ChevronDownIcon } from '@/components/icons';
 import type { IconProps } from '@/components/icons';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 interface SelectPillProps {
   /** The URL search parameter this control reads and writes. */
@@ -12,15 +12,15 @@ interface SelectPillProps {
   /** The option treated as "no filter"; selecting it drops the parameter. */
   defaultValue: string;
   Icon?: (props: IconProps) => React.ReactElement;
+  /** Other parameters to drop when this one changes, e.g. `page`. */
+  resets?: readonly string[];
 }
 
 /**
  * A dropdown styled as a pill, backed by the URL.
  *
- * This is a real `<select>` rather than a button and a custom menu. It gets
- * keyboard support, type-ahead and the platform's own picker on touch devices
- * for free, which a hand-rolled menu would have to re-earn. The chevron is
- * drawn on top; `appearance-none` removes the one the browser supplies.
+ * The list itself is the site's `Dropdown`, so it opens with the same green
+ * highlight, rounded corners and thin scrollbar as every other dropdown.
  */
 export function SelectPill({
   param,
@@ -28,17 +28,19 @@ export function SelectPill({
   options,
   defaultValue,
   Icon,
+  resets = [],
 }: SelectPillProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const value = searchParams.get(param) ?? defaultValue;
 
-  function handleChange(event: React.ChangeEvent<HTMLSelectElement>) {
+  function handleChange(nextValue: string) {
     const next = new URLSearchParams(searchParams);
+    resets.forEach((name) => next.delete(name));
 
-    if (event.target.value === defaultValue) {
+    if (nextValue === defaultValue) {
       next.delete(param);
     } else {
-      next.set(param, event.target.value);
+      next.set(param, nextValue);
     }
 
     setSearchParams(next, { replace: true });
@@ -53,22 +55,15 @@ export function SelectPill({
       <label htmlFor={`select-${param}`} className="sr-only">
         {label}
       </label>
-      <select
+      <Dropdown
         id={`select-${param}`}
         value={value}
+        options={options}
         onChange={handleChange}
-        className={`appearance-none bg-transparent py-2 pr-9 text-[0.8125rem] font-medium outline-none ${
+        className={`py-2 pr-3.5 text-[0.8125rem] font-medium outline-none ${
           Icon ? 'pl-9' : 'pl-3.5'
         }`}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-
-      <ChevronDownIcon className="text-muted pointer-events-none absolute right-3.5 size-4" />
+      />
     </div>
   );
 }

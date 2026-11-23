@@ -28,40 +28,8 @@ export const heroSuggestions: readonly string[] = [
   'Places to visit in Victoria Falls',
 ];
 
-export interface HeroScene {
-  photo: PhotoKey;
-  place: string;
-  province: string;
-  path: string;
-}
-
-/** The strip of places under the hero copy, left to right. The first is the lead tile. */
-export const heroScenes: readonly HeroScene[] = [
-  {
-    photo: 'victoria-falls-gorge',
-    place: 'Victoria Falls',
-    province: 'Matabeleland North',
-    path: '/explore',
-  },
-  {
-    photo: 'harare-skyline-sunset',
-    place: 'Harare',
-    province: 'Harare',
-    path: '/explore',
-  },
-  {
-    photo: 'great-zimbabwe-tower',
-    place: 'Great Zimbabwe',
-    province: 'Masvingo',
-    path: '/explore',
-  },
-  {
-    photo: 'hwange-elephants',
-    place: 'Hwange',
-    province: 'Matabeleland North',
-    path: '/explore',
-  },
-];
+/** The photograph behind the hero copy: the conical tower at Great Zimbabwe, Masvingo. */
+export const heroPhoto: PhotoKey = 'great-zimbabwe-tower';
 
 export type HeroShortcutIconKey = 'passport' | 'briefcase' | 'health' | 'mountain';
 
@@ -255,21 +223,38 @@ export type OpportunityIconKey = 'briefcase' | 'users' | 'graduation';
 /** One deadline listed inside a group card. */
 export interface OpportunityListing {
   title: string;
-  location: string;
-  closingLabel: string;
+  /** Null when the source does not say; the listing then shows its title alone. */
+  location: string | null;
+  /** e.g. "Closes 04 Oct". Null when there is no deadline to show. */
+  closingLabel: string | null;
   path: string;
 }
 
-/** A kind of opportunity, with a count of deadlines this week and the nearest few. */
-export interface OpportunityGroup {
+interface OpportunityGroupBase {
   iconKey: OpportunityIconKey;
   title: string;
   description: string;
+  path: string;
+}
+
+/** A group whose count and listings are still placeholder copy from the design. */
+export interface StaticOpportunityGroup extends OpportunityGroupBase {
+  feed?: undefined;
   /** How many in this group close within the next seven days. */
   closingThisWeek: number;
-  path: string;
   listings: readonly OpportunityListing[];
 }
+
+/**
+ * A group whose count and listings come live from an API. Only jobs have one
+ * so far (`GET /jobs?closingSoon=true`).
+ */
+export interface LiveOpportunityGroup extends OpportunityGroupBase {
+  feed: 'jobs';
+}
+
+/** A kind of opportunity, with a count of deadlines this week and the nearest few. */
+export type OpportunityGroup = StaticOpportunityGroup | LiveOpportunityGroup;
 
 export const opportunityGroups: readonly OpportunityGroup[] = [
   {
@@ -277,22 +262,8 @@ export const opportunityGroups: readonly OpportunityGroup[] = [
     title: 'Jobs & Vacancies',
     description:
       'Vacancies, graduate programmes and trainee posts from employers across the country.',
-    closingThisWeek: 14,
     path: '/jobs?type=job',
-    listings: [
-      {
-        title: 'Graduate Trainee',
-        location: 'Harare',
-        closingLabel: 'Closes 30 Sep',
-        path: '/jobs',
-      },
-      {
-        title: 'Nurse Aide',
-        location: 'Bulawayo',
-        closingLabel: 'Closes 04 Oct',
-        path: '/jobs',
-      },
-    ],
+    feed: 'jobs',
   },
   {
     iconKey: 'users',

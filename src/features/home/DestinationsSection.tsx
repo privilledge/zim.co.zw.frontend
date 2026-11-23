@@ -37,11 +37,10 @@ export function DestinationsSection() {
                   scene={destination.scene}
                   className="absolute inset-0 size-full transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="from-sand-700/95 via-sand-700/35 absolute inset-0 bg-gradient-to-t to-transparent" />
-
-                <div className="relative">
+                {/* No overlay on the photo: a soft shadow on the text keeps it readable instead. */}
+                <div className="text-shadow-md text-shadow-surface-inverse/70 relative">
                   <h3 className="text-lg font-bold text-white">{destination.name}</h3>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-white/85">
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-white">
                     <MapPinIcon className="size-3.5" />
                     {destination.province}
                   </p>

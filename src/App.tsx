@@ -4,12 +4,15 @@ import { RootLayout } from '@/layouts/RootLayout';
 import { AboutPage } from '@/pages/AboutPage';
 import { BusinessPage } from '@/pages/BusinessPage';
 import { ContactPage } from '@/pages/ContactPage';
+import { DestinationPage } from '@/pages/DestinationPage';
+import { DestinationsPage } from '@/pages/DestinationsPage';
 import { DirectoryPage } from '@/pages/DirectoryPage';
 import { EducationPage } from '@/pages/EducationPage';
 import { ExplorePage } from '@/pages/ExplorePage';
 import { GovernmentPage } from '@/pages/GovernmentPage';
 import { HealthPage } from '@/pages/HealthPage';
 import { HomePage } from '@/pages/HomePage';
+import { JobDetailPage } from '@/pages/JobDetailPage';
 import { JobsPage } from '@/pages/JobsPage';
 import { LocationsPage } from '@/pages/LocationsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -39,10 +42,13 @@ export function App() {
         <Route path="government" element={<GovernmentPage />} />
         <Route path="government/:slug" element={<ServiceDetailPage />} />
         <Route path="jobs" element={<JobsPage />} />
+        <Route path="jobs/:id" element={<JobDetailPage />} />
         <Route path="education" element={<EducationPage />} />
         <Route path="health" element={<HealthPage />} />
         <Route path="business" element={<BusinessPage />} />
         <Route path="explore" element={<ExplorePage />} />
+        <Route path="explore/destinations" element={<DestinationsPage />} />
+        <Route path="explore/:slug" element={<DestinationPage />} />
         <Route path="directory" element={<DirectoryPage />} />
         {/* Declared before the slug route for readability; React Router ranks
             the static segment higher regardless of order. */}

@@ -16,6 +16,8 @@ interface FilterChipsProps {
   /** Names the group for screen readers, e.g. "Filter by type". */
   label: string;
   className?: string;
+  /** Other parameters to drop when this one changes, e.g. `page`. */
+  resets?: readonly string[];
 }
 
 /**
@@ -29,12 +31,19 @@ interface FilterChipsProps {
  * Pressing the active chip clears the filter, so there is always a way back to
  * the unfiltered list without a separate "All" chip.
  */
-export function FilterChips({ param, options, label, className = '' }: FilterChipsProps) {
+export function FilterChips({
+  param,
+  options,
+  label,
+  className = '',
+  resets = [],
+}: FilterChipsProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const active = searchParams.get(param);
 
   function select(value: string) {
     const next = new URLSearchParams(searchParams);
+    resets.forEach((name) => next.delete(name));
 
     if (active === value) {
       next.delete(param);

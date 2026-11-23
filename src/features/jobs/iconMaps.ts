@@ -16,7 +16,7 @@ type IconComponent = (props: IconProps) => React.ReactElement;
 
 /**
  * One icon per opportunity type, used by both the filter chips and the kicker
- * on each card - so the chip a reader pressed and the cards they get back
+ * on each card, so the chip a reader pressed and the cards they get back
  * carry the same mark.
  */
 export const opportunityTypeIcons: Record<OpportunityType, IconComponent> = {

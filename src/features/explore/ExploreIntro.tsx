@@ -1,20 +1,17 @@
 import { Photo } from '@/components/media/Photo';
-import { FilterChips } from '@/components/ui/FilterChips';
 import { SearchForm } from '@/components/ui/SearchForm';
-import { exploreCategories, exploreIntro } from '@/features/explore/exploreContent';
+import { exploreIntro } from '@/features/explore/exploreContent';
 
 /**
  * The page opening, set over an illustrated banner.
  *
  * This is the only area page whose header sits on a scene rather than on the
  * page background: the section is about places, so it opens with one.
+ *
+ * Filtering by region happens on the full destinations page
+ * (`/explore/destinations`), not here: this page only features nine.
  */
 export function ExploreIntro() {
-  const options = exploreCategories.map((category) => ({
-    value: category.value,
-    label: category.label,
-  }));
-
   return (
     <section className="max-w-content px-page-gutter mx-auto pt-8 pb-12">
       <div className="rounded-card relative flex min-h-56 flex-col justify-center overflow-hidden p-8 lg:min-h-64 lg:p-10">
@@ -47,13 +44,6 @@ export function ExploreIntro() {
         label="Search destinations, parks and cities"
         placeholder={exploreIntro.searchPlaceholder}
         className="mt-6 max-w-md"
-      />
-
-      <FilterChips
-        param="category"
-        label="Filter by category"
-        options={options}
-        className="mt-4"
       />
     </section>
   );

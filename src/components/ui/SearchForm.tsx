@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { ChevronDownIcon, SearchIcon } from '@/components/icons';
+import { SearchIcon } from '@/components/icons';
+import { Dropdown } from '@/components/ui/Dropdown';
 
 interface SearchScope {
   value: string;
@@ -89,22 +90,13 @@ export function SearchForm({
           <label htmlFor={`${id}-scope`} className="sr-only">
             Search in
           </label>
-          <div className="relative flex shrink-0 items-center">
-            <select
-              id={`${id}-scope`}
-              value={scope}
-              onChange={(event) => setScope(event.target.value)}
-              className="bg-sand-100 text-foreground rounded-control hover:bg-sand-200 cursor-pointer appearance-none py-2.5 pr-9 pl-4 text-sm font-medium transition-colors outline-none"
-            >
-              <option value={ALL_SCOPES}>Everything</option>
-              {scopes.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDownIcon className="text-muted pointer-events-none absolute right-3 size-4" />
-          </div>
+          <Dropdown
+            id={`${id}-scope`}
+            value={scope}
+            options={[{ value: ALL_SCOPES, label: 'Everything' }, ...scopes]}
+            onChange={setScope}
+            className="bg-sand-100 text-foreground rounded-control hover:bg-sand-200 shrink-0 py-2.5 pr-3 pl-4 text-sm font-medium transition-colors outline-none"
+          />
           <span className="bg-border h-6 w-px shrink-0" aria-hidden />
         </>
       )}

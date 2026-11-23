@@ -1,14 +1,20 @@
-import { opportunities } from '@/features/jobs/jobsContent';
-import type { Opportunity } from '@/features/jobs/jobsContent';
+import type { JobSearchParams } from '@/features/jobs/jobResponse';
 
 /**
- * Filtering and sorting for the opportunity list.
+ * Reads the opportunity list's selection out of the URL.
  *
- * It sits apart from the components because the header builds its dropdowns
- * from the same data the results section filters with. Deriving the location
- * options from the records themselves means a new opportunity in a new town
- * appears in the dropdown without anyone remembering to add it.
+ * Filtering and sorting happen on the server now. What is left here is
+ * turning search parameters into the query `GET /jobs` expects, and the
+ * labels for the controls. The header and the results section both use it, so
+ * they agree on what a parameter means.
+ *
+ * `page` in the URL counts from 1, as on the search page, because people read
+ * and share these links. The API counts from 0; the conversion happens in
+ * `toJobSearchParams` and nowhere else.
  */
+
+/** Cards per page. A multiple of both grid widths (two and three columns). */
+export const PAGE_SIZE = 18;
 
 export const sortOptions = [
   { value: 'soonest', label: 'Deadline soonest' },
@@ -23,39 +29,87 @@ export const sortDescriptions: Record<SortValue, string> = {
   latest: 'latest deadline first',
 };
 
-export const opportunityLocations: readonly { value: string; label: string }[] = [
-  { value: 'all', label: 'All locations' },
-  ...[...new Set(opportunities.map((opportunity) => opportunity.location))]
-    .sort((a, b) => a.localeCompare(b))
-    .map((location) => ({ value: location, label: location })),
-];
+const ALL_LOCATIONS = { value: 'all', label: 'All locations' } as const;
+const ALL_CATEGORIES = { value: 'all', label: 'All categories' } as const;
 
-export const totalOpportunities = opportunities.length;
-
-interface Selection {
+export interface OpportunitySelection {
   /** An `OpportunityType`, or null for no type filter. */
   type: string | null;
+  /** A category name as the API lists it, or null for every category. */
+  category: string | null;
+  q: string;
   /** A location name, or null for all locations. */
   location: string | null;
-  sort: string | null;
+  sort: SortValue;
+  /** Counts from 1. */
+  page: number;
 }
 
-export function isSortValue(value: string | null): value is SortValue {
+function isSortValue(value: string | null): value is SortValue {
   return value === 'soonest' || value === 'latest';
 }
 
-export function selectOpportunities({
-  type,
-  location,
-  sort,
-}: Selection): readonly Opportunity[] {
-  const filtered = opportunities.filter(
-    (opportunity) =>
-      (type === null || opportunity.type === type) &&
-      (location === null || location === 'all' || opportunity.location === location),
-  );
+export function readSelection(searchParams: URLSearchParams): OpportunitySelection {
+  const location = searchParams.get('location');
+  const category = searchParams.get('category');
+  const sort = searchParams.get('sort');
+  const page = Number(searchParams.get('page'));
 
-  const direction = sort === 'latest' ? -1 : 1;
+  return {
+    type: searchParams.get('type'),
+    category: category && category !== ALL_CATEGORIES.value ? category : null,
+    q: searchParams.get('q')?.trim() ?? '',
+    location: location && location !== ALL_LOCATIONS.value ? location : null,
+    sort: isSortValue(sort) ? sort : 'soonest',
+    page: Number.isInteger(page) && page >= 1 ? page : 1,
+  };
+}
 
-  return [...filtered].sort((a, b) => direction * a.deadline.localeCompare(b.deadline));
+/**
+ * Only jobs have a feed so far. Any other type chip is a selection the server
+ * cannot answer, so the page says so instead of asking.
+ */
+export function selectsJobs(selection: OpportunitySelection): boolean {
+  return selection.type === null || selection.type === 'job';
+}
+
+export function toJobSearchParams(selection: OpportunitySelection): JobSearchParams {
+  return {
+    q: selection.q || undefined,
+    location: selection.location ?? undefined,
+    category: selection.category ?? undefined,
+    sort: selection.sort,
+    page: selection.page - 1,
+    size: PAGE_SIZE,
+  };
+}
+
+/**
+ * The location dropdown: every town the API says has open jobs, plus the one
+ * in the URL if the API no longer lists it (its last job closed, or the link
+ * is old). Without that, the dropdown would show "All locations" while the
+ * list was still filtered.
+ */
+export function locationOptions(
+  locations: readonly string[],
+  current: string | null,
+): readonly { value: string; label: string }[] {
+  const names =
+    current && !locations.includes(current) ? [...locations, current] : locations;
+
+  return [ALL_LOCATIONS, ...names.map((name) => ({ value: name, label: name }))];
+}
+
+/**
+ * The category dropdown: every category the API says has open jobs, plus the
+ * one in the URL if it is not among them, for the same reason as locations.
+ */
+export function categoryOptions(
+  categories: readonly string[],
+  current: string | null,
+): readonly { value: string; label: string }[] {
+  const names =
+    current && !categories.includes(current) ? [...categories, current] : categories;
+
+  return [ALL_CATEGORIES, ...names.map((name) => ({ value: name, label: name }))];
 }

@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { CheckCircleIcon, InfoIcon } from '@/components/icons';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { FormField } from '@/components/ui/FormField';
 import { controlClassName } from '@/components/ui/formStyles';
 import { sendContactMessage } from '@/services/contactService';
@@ -121,18 +122,13 @@ export function ContactForm() {
       </div>
 
       <FormField htmlFor="contact-topic" label="What is this about?">
-        <select
+        <Dropdown
           id="contact-topic"
           value={values.topic}
-          onChange={(event) => set('topic', event.target.value as ContactTopic)}
+          options={TOPICS}
+          onChange={(next) => set('topic', next as ContactTopic)}
           className={controlClassName}
-        >
-          {TOPICS.map((topic) => (
-            <option key={topic.value} value={topic.value}>
-              {topic.label}
-            </option>
-          ))}
-        </select>
+        />
       </FormField>
 
       <FormField htmlFor="contact-message" label="Your message" error={errors.message}>

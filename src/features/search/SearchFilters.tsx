@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 
 import { FilterIcon } from '@/components/icons';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { resultCategories } from '@/features/search/searchContent';
 import {
   locationOptions,
@@ -83,23 +84,18 @@ export function SearchFilters() {
         >
           Location
         </label>
-        <select
+        <Dropdown
           id="filter-location"
           value={searchParams.get('location') ?? 'all'}
-          onChange={(event) =>
+          options={locationOptions}
+          onChange={(next) =>
             update((params) => {
-              if (event.target.value === 'all') params.delete('location');
-              else params.set('location', event.target.value);
+              if (next === 'all') params.delete('location');
+              else params.set('location', next);
             })
           }
           className="border-border rounded-control focus:border-primary mt-3 w-full border bg-transparent px-3 py-2 text-[0.8125rem] outline-none"
-        >
-          {locationOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       <div className="border-border mt-5 border-t pt-5">
@@ -109,23 +105,18 @@ export function SearchFilters() {
         >
           Organisation type
         </label>
-        <select
+        <Dropdown
           id="filter-organisation"
           value={searchParams.get('organisation') ?? 'all'}
-          onChange={(event) =>
+          options={organisationTypeOptions}
+          onChange={(next) =>
             update((params) => {
-              if (event.target.value === 'all') params.delete('organisation');
-              else params.set('organisation', event.target.value);
+              if (next === 'all') params.delete('organisation');
+              else params.set('organisation', next);
             })
           }
           className="border-border rounded-control focus:border-primary mt-3 w-full border bg-transparent px-3 py-2 text-[0.8125rem] outline-none"
-        >
-          {organisationTypeOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       <label className="border-border mt-5 flex cursor-pointer items-center gap-2.5 border-t pt-5 text-[0.8125rem]">

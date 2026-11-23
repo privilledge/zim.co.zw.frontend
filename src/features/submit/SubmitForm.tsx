@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { CheckCircleIcon, InfoIcon } from '@/components/icons';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { FormField } from '@/components/ui/FormField';
 import { controlClassName } from '@/components/ui/formStyles';
 import { submitInformation } from '@/services/submissionService';
@@ -111,18 +112,13 @@ export function SubmitForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
       <FormField htmlFor="submit-kind" label="What are you telling us about?">
-        <select
+        <Dropdown
           id="submit-kind"
           value={values.kind}
-          onChange={(event) => set('kind', event.target.value as SubmissionKind)}
+          options={KINDS}
+          onChange={(next) => set('kind', next as SubmissionKind)}
           className={controlClassName}
-        >
-          {KINDS.map((kind) => (
-            <option key={kind.value} value={kind.value}>
-              {kind.label}
-            </option>
-          ))}
-        </select>
+        />
       </FormField>
 
       <FormField
@@ -144,18 +140,13 @@ export function SubmitForm() {
 
       <div className="grid gap-6 sm:grid-cols-2">
         <FormField htmlFor="submit-area" label="Which section does it belong in?">
-          <select
+          <Dropdown
             id="submit-area"
             value={values.area}
-            onChange={(event) => set('area', event.target.value)}
+            options={AREAS.map((area) => ({ value: area, label: area }))}
+            onChange={(next) => set('area', next)}
             className={controlClassName}
-          >
-            {AREAS.map((area) => (
-              <option key={area} value={area}>
-                {area}
-              </option>
-            ))}
-          </select>
+          />
         </FormField>
 
         <FormField htmlFor="submit-location" label="Town or city" optional>

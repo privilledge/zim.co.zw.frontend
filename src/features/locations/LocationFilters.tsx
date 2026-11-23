@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 
-import { ChevronDownIcon, MapPinIcon } from '@/components/icons';
+import { MapPinIcon } from '@/components/icons';
+import { Dropdown } from '@/components/ui/Dropdown';
 import { defaultProvince, provinces } from '@/features/locations/locationContent';
 
 type NearState = 'idle' | 'locating' | 'active' | 'unavailable';
@@ -84,21 +85,17 @@ export function LocationFilters() {
             >
               Location
             </label>
-            <select
+            <Dropdown
               id="province-select"
               value={province.value}
-              onChange={(event) => selectProvince(event.target.value)}
-              className="mt-0.5 w-full appearance-none bg-transparent pr-6 text-sm font-semibold outline-none"
-            >
-              {provinces.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.longLabel}
-                </option>
-              ))}
-            </select>
+              options={provinces.map((item) => ({
+                value: item.value,
+                label: item.longLabel,
+              }))}
+              onChange={selectProvince}
+              className="mt-0.5 w-full text-sm font-semibold outline-none"
+            />
           </div>
-
-          <ChevronDownIcon className="text-muted pointer-events-none absolute right-3.5 size-4" />
         </div>
 
         <button
